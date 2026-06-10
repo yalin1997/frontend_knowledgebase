@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Base</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f4f5f7; --surface: #fff; --border: #e5e7eb;
+  --text: #111827; --muted: #6b7280; --sidebar: 260px;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans TC','PingFang TC','Microsoft JhengHei','Segoe UI',system-ui,sans-serif;
+  background: var(--bg); color: var(--text); display: flex; min-height: 100vh;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  width: var(--sidebar); position: fixed; top: 0; left: 0; height: 100vh;
+  overflow-y: auto; background: var(--surface); border-right: 1px solid var(--border);
+  z-index: 200; display: flex; flex-direction: column;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.sidebar-top {
+  padding: 20px 18px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.sidebar-brand { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.sidebar-title { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.4; }
+.sidebar-search { padding: 12px 12px 0; }
+.sidebar-search input {
+  width: 100%; padding: 7px 10px 7px 32px; font-size: 13px; font-family: inherit;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%239ca3af' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.415l-3.868-3.833zm-5.242.656a5 5 0 1 1 0-10 5 5 0 0 1 0 10z'/%3E%3C/svg%3E") no-repeat 10px center;
+  color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.sidebar-search input:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+.nav-wrap { padding: 8px 0; flex: 1; }
+.nav-group { margin-bottom: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: 9px; padding: 7px 18px;
+  font-size: 12.5px; color: var(--muted); text-decoration: none;
+  border-left: 3px solid transparent; cursor: pointer;
+  transition: background .12s, color .12s; line-height: 1.45;
+}
+.nav-item:hover  { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--bg); color: var(--text); font-weight: 700; }
+.nav-doc-title   { font-weight: 700; color: var(--text); font-size: 12px; }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; opacity: .75; }
+.nav-sub { display: block; padding: 4px 18px 4px 38px; font-size: 11.5px; color: var(--muted); text-decoration: none; transition: color .12s; line-height: 1.5; }
+.nav-sub:hover  { color: var(--text); }
+.nav-sub.active { color: var(--text); font-weight: 600; }
+.sidebar-footer { padding: 12px 14px; border-top: 1px solid var(--border); flex-shrink: 0; }
+.build-time { font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+.btn-print { width: 100%; padding: 7px; font-size: 12px; font-family: inherit; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--muted); cursor: pointer; transition: background .12s; }
+.btn-print:hover { background: var(--border); color: var(--text); }
+
+/* ── Main ── */
+.main { margin-left: var(--sidebar); flex: 1; max-width: 940px; padding: 44px 52px 96px; }
+.doc-article { margin-bottom: 80px; }
+
+/* ── Hero ── */
+.hero {
+  padding: 40px 44px; background: linear-gradient(135deg, #0f2851 0%, #1e4aa8 55%, #163882 100%);
+  border-radius: 16px; color: #fff; position: relative; overflow: hidden; margin-bottom: 32px;
+}
+.hero::before { content:''; position:absolute; width:240px; height:240px; border-radius:50%; background:rgba(255,255,255,.05); top:-80px; right:-60px; }
+.hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.55); margin-bottom: 14px; }
+.hero-title { font-size: 28px; font-weight: 900; line-height: 1.3; margin-bottom: 14px; }
+.hero-body  { font-size: 14px; color: rgba(255,255,255,.75); line-height: 1.8; max-width: 560px; }
+.hero-tags  { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.hero-tag   { padding: 4px 12px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 20px; font-size: 11.5px; font-weight: 500; }
+
+/* ── Overview Grid ── */
+.overview-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 36px; }
+.ov-card { display: block; padding: 18px; background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--cc,#2563eb); border-radius: 10px; text-decoration: none; transition: transform .18s, box-shadow .18s; }
+.ov-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+.ov-icon  { font-size: 22px; margin-bottom: 8px; }
+.ov-label { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--cc,#2563eb); margin-bottom: 3px; }
+.ov-title { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.4; }
+.ov-desc  { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+
+/* ── Section ── */
+.section { margin-bottom: 64px; }
+.sec-header { display: flex; align-items: flex-start; gap: 16px; padding-bottom: 18px; border-bottom: 2px solid var(--cc,#2563eb); margin-bottom: 24px; }
+.sec-num { width: 34px; height: 34px; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+.sec-title { font-size: 23px; font-weight: 900; color: var(--text); line-height: 1.3; }
+.sec-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* ── Subsection ── */
+.subsec { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--cc,#2563eb); border-radius: 10px; padding: 22px 26px; margin-bottom: 18px; }
+.subsec-title { font-size: 15.5px; font-weight: 800; color: var(--text); padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+
+/* ── Typography ── */
+.body  { font-size: 14px; line-height: 1.85; color: #374151; margin-bottom: 12px; }
+strong { font-weight: 700; }
+em     { font-style: italic; }
+code   { font-family: 'Cascadia Code','Fira Code',Consolas,monospace; font-size: 12.5px; background: #f3f4f6; padding: 1px 5px; border-radius: 4px; color: #d6336c; }
+a      { color: var(--cc,#2563eb); text-decoration: underline; text-underline-offset: 2px; }
+.bq    { border-left: 3px solid var(--border); padding: 8px 14px; color: var(--muted); font-size: 13px; margin: 10px 0; }
+
+/* ── Callout ── */
+.callout { padding: 14px 18px; border-radius: 8px; margin: 14px 0; border-left: 4px solid; }
+.callout-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.callout-body  { font-size: 13.5px; line-height: 1.75; color: var(--text); }
+
+/* ── Lists ── */
+.feat-list     { list-style: none; margin: 12px 0; }
+.feat-list li  { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; line-height: 1.65; color: #374151; }
+.feat-list li:last-child { border-bottom: none; }
+.feat-list li::before    { content: '▸'; color: var(--cc,#2563eb); font-size: 11px; margin-top: 4px; flex-shrink: 0; }
+.feat-ol       { list-style: decimal !important; padding-left: 20px !important; }
+.feat-ol li    { display: list-item !important; }
+.feat-ol li::before { display: none !important; }
+
+/* ── Table ── */
+.tbl-wrap { overflow-x: auto; margin: 18px 0; border-radius: 8px; border: 1px solid var(--border); }
+.tbl      { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th   { padding: 11px 14px; text-align: left; font-weight: 700; background: #f9fafb; border-bottom: 2px solid var(--cc,#2563eb); white-space: nowrap; color: var(--text); }
+.tbl td   { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.65; color: #374151; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td      { background: #f9fafb; }
+.tbl td:first-child   { font-weight: 700; color: var(--cc,#2563eb); }
+
+/* ── Math ── */
+.math-block { padding: 18px 20px; background: #f9fafb; border: 1px solid var(--border); border-radius: 8px; margin: 16px 0; text-align: center; overflow-x: auto; }
+
+/* ── Code ── */
+.code-wrap  { position: relative; margin: 14px 0; }
+.code-lang  { position: absolute; top: 8px; right: 10px; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.code-block { background: #1e293b; color: #e2e8f0; padding: 18px 16px; border-radius: 8px; overflow-x: auto; font-family: 'Cascadia Code','Fira Code',Consolas,monospace; font-size: 12.5px; line-height: 1.7; }
+
+/* ── Misc ── */
+.divider    { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+.hl         { background: #fef08a; border-radius: 2px; padding: 0 2px; }
+
+/* ── Vibe stats (kept for raw HTML blocks in survey) ── */
+.vibe-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 16px 0; }
+.vibe-card { padding: 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); text-align: center; }
+.vibe-pct  { font-size: 30px; font-weight: 900; display: block; }
+.vibe-name { font-size: 12px; font-weight: 700; margin: 3px 0; }
+.vibe-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+/* ── Print ── */
+@media print {
+  .sidebar { display: none !important; }
+  .main { margin-left: 0 !important; max-width: 100% !important; padding: 16px !important; }
+  .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ov-card, .subsec { break-inside: avoid; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+  :root { --sidebar: 220px; }
+  .overview-grid { grid-template-columns: 1fr 1fr; }
+  .main { padding: 28px 28px 64px; }
+}
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 16px 14px 48px; }
+  .overview-grid { grid-template-columns: 1fr; }
+  .vibe-grid { grid-template-columns: 1fr; }
+  .hero-title { font-size: 21px; }
+  .sec-title  { font-size: 19px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-top">
+    <div class="sidebar-brand">Knowledge Base</div>
+    <div class="sidebar-title">知識庫 · 1 份文件</div>
+  </div>
+  <div class="sidebar-search">
+    <input type="text" id="kb-search" placeholder="搜尋關鍵字…" autocomplete="off">
+  </div>
+  <div class="nav-wrap" id="nav-toc">
+    <div class="nav-group" id="nav-doc-程式碼即代理組件-工具使用深度研究">
+  <a class="nav-item nav-doc-title" href="#doc-程式碼即代理組件-工具使用深度研究"><span style="font-size:15px;margin-right:4px">🔧</span>程式碼即代理組件：工具使用深度研究</a>
+  <a class="nav-item" href="#程式碼即代理組件-工具使用深度研究-一-功能導向工具使用" style="border-left-color:#2563eb">
+  <span class="nav-dot" style="background:#2563eb"></span>一、功能導向工具使用
+</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-1-1-api-主動搜尋與對齊機制">1.1 API 主動搜尋與對齊機制</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-1-2-以程式碼為基礎的工具學習與語法樹控制">1.2 以程式碼為基礎的工具學習與語法樹控制</a>
+<a class="nav-item" href="#程式碼即代理組件-工具使用深度研究-二-環境互動工具使用" style="border-left-color:#2563eb">
+  <span class="nav-dot" style="background:#2563eb"></span>二、環境互動工具使用
+</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-2-1-專門設計給-ai-用的電腦操作介面-aci">2.1 專門設計給 AI 用的電腦操作介面（ACI）</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-2-2-雙代理合作與-git-回滾備份">2.2 雙代理合作與 Git 回滾備份</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-2-3-放任-ai-vibe-coding-的安全漏洞隱憂">2.3 放任 AI「Vibe Coding」的安全漏洞隱憂</a>
+<a class="nav-item" href="#程式碼即代理組件-工具使用深度研究-三-驗證驅動工具使用" style="border-left-color:#2563eb">
+  <span class="nav-dot" style="background:#2563eb"></span>三、驗證驅動工具使用
+</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-3-1-獨立測試設計-打破-ai-的-自我迎合偏誤">3.1 獨立測試設計：打破 AI 的「自我迎合偏誤」</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-3-2-形式驗證與-lean-agent-協定的硬性安全管控">3.2 形式驗證與 Lean-Agent 協定的硬性安全管控</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-3-3-靜動態雙重過濾與虛擬執行">3.3 靜動態雙重過濾與虛擬執行</a>
+<a class="nav-item" href="#程式碼即代理組件-工具使用深度研究-四-工作流編排工具使用" style="border-left-color:#2563eb">
+  <span class="nav-dot" style="background:#2563eb"></span>四、工作流編排工具使用
+</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-4-1-工具關係圖與-ai-呼叫慣性-toolnet">4.1 工具關係圖與 AI 呼叫慣性（ToolNet）</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-4-2-輕量化的-小模型換帽子-lora-適配器角色切換">4.2 輕量化的「小模型換帽子（LoRA 適配器角色切換）」</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-4-3-統一事件流與-model-context-protocol-mcp-協定">4.3 統一事件流與 Model Context Protocol（MCP）協定標準</a>
+<a class="nav-item" href="#程式碼即代理組件-工具使用深度研究-五-工具執行的執行期沙箱基礎建設" style="border-left-color:#2563eb">
+  <span class="nav-dot" style="background:#2563eb"></span>五、工具執行的執行期沙箱基礎建設
+</a>
+<a class="nav-sub" href="#程式碼即代理組件-工具使用深度研究-5-1-微型虛擬機與容器隔離的架構權衡">5.1 微型虛擬機與容器隔離的架構權衡</a>
+<a class="nav-item" href="#程式碼即代理組件-工具使用深度研究-六-結論-從-隨意調用-到-嚴格治理" style="border-left-color:#2563eb">
+  <span class="nav-dot" style="background:#2563eb"></span>六、結論：從「隨意調用」到「嚴格治理」
+</a>
+
+</div>
+
+  </div>
+  <div class="sidebar-footer">
+    <div class="build-time">Built 2026-06-10 15:24</div>
+    <button class="btn-print" onclick="window.print()">🖨 列印 / 匯出 PDF</button>
+  </div>
+</nav>
+
+<main class="main">
+  <article class="doc-article">
+<header class="hero" id="doc-程式碼即代理組件-工具使用深度研究">
+  <div class="hero-eyebrow">2024–2026</div>
+  <h1 class="hero-title">程式碼即代理組件：工具使用深度研究</h1>
+  <p class="hero-body">分析 AI 代理系統中四大工具調用模式的運作機制、安全隱患，以及底層虛擬化沙箱的設計權衡，探討從「隨意調用」到「嚴格治理」的技術演進之路。</p>
+  <div class="hero-tags"><span class="hero-tag">AI Agent</span><span class="hero-tag">Tool Use</span><span class="hero-tag">Code Generation</span><span class="hero-tag">LLM Security</span></div>
+</header>
+<div class="overview-grid"><a class="ov-card" href="#程式碼即代理組件-工具使用深度研究-一-功能導向工具使用" style="--cc:#2563eb">
+  <div class="ov-icon">1</div>
+  <div class="ov-label">Section 1</div>
+  <div class="ov-title">一、功能導向工具使用</div>
+  <div class="ov-desc">幫 AI 補足「程式庫與 API」的說明書</div>
+</a>
+<a class="ov-card" href="#程式碼即代理組件-工具使用深度研究-二-環境互動工具使用" style="--cc:#2563eb">
+  <div class="ov-icon">2</div>
+  <div class="ov-label">Section 2</div>
+  <div class="ov-title">二、環境互動工具使用</div>
+  <div class="ov-desc">讓 AI 安全地操作電腦與檔案</div>
+</a>
+<a class="ov-card" href="#程式碼即代理組件-工具使用深度研究-三-驗證驅動工具使用" style="--cc:#2563eb">
+  <div class="ov-icon">3</div>
+  <div class="ov-label">Section 3</div>
+  <div class="ov-title">三、驗證驅動工具使用</div>
+  <div class="ov-desc">用客觀測試代替 AI 的「自我感覺良好」</div>
+</a>
+<a class="ov-card" href="#程式碼即代理組件-工具使用深度研究-四-工作流編排工具使用" style="--cc:#2563eb">
+  <div class="ov-icon">4</div>
+  <div class="ov-label">Section 4</div>
+  <div class="ov-title">四、工作流編排工具使用</div>
+  <div class="ov-desc">在大規模工具中穿針引線的總指揮</div>
+</a>
+<a class="ov-card" href="#程式碼即代理組件-工具使用深度研究-五-工具執行的執行期沙箱基礎建設" style="--cc:#2563eb">
+  <div class="ov-icon">5</div>
+  <div class="ov-label">Section 5</div>
+  <div class="ov-title">五、工具執行的執行期沙箱基礎建設</div>
+  <div class="ov-desc">關住 AI 惡作劇的「銅牆鐵壁」</div>
+</a>
+<a class="ov-card" href="#程式碼即代理組件-工具使用深度研究-六-結論-從-隨意調用-到-嚴格治理" style="--cc:#2563eb">
+  <div class="ov-icon">6</div>
+  <div class="ov-label">Section 6</div>
+  <div class="ov-title">六、結論：從「隨意調用」到「嚴格治理」</div>
+  <div class="ov-desc">AI 代理系統工具使用的演進總結與未來展望</div>
+</a>
+</div>
+<p class="body">在自主人工智慧代理（AI Agent）的技術發展中，程式碼扮演的角色正在經歷一場巨大的變革。現在的程式碼不再只是 AI 生成出來的靜態產物，而是變成了 AI 用來進行邏輯推理、操作環境以及透過執行來驗證進度的<strong>核心運作底座</strong>。</p>
+<p class="body">「<strong>代理組件（Agent Harness）</strong>」就像是把原本回答完就失憶的「AI 腦袋」包裹起來的「<strong>控制駕駛艙</strong>」。這個駕駛艙為 AI 提供了預定義的工具、API 接口、安全的測試沙箱、記憶管理器、驗證機制以及權限與反饋通道，讓無狀態的語言模型能夠在長期的任務中，具備穩定執行與管理狀態的能力。</p>
+<div class="callout" style="--cc:#2563eb;background:#eff6ff;border-left-color:#2563eb"><div class="callout-label" style="color:#2563eb">核心研究焦點</div><div class="callout-body">本報告針對控制駕駛艙內最核心的<strong>四種工具調用模式</strong>進行深入探討，分析它們的運作機制、實際應用中的安全隱患，以及底層虛擬化沙箱的設計權衡。</div></div>
+<section class="section" id="程式碼即代理組件-工具使用深度研究-一-功能導向工具使用" style="--cc:#2563eb">
+<div class="sec-header">
+  <div class="sec-num" style="background:#2563eb">§</div>
+  <div>
+    <h2 class="sec-title">一、功能導向工具使用</h2>
+    <p class="sec-sub">幫 AI 補足「程式庫與 API」的說明書</p>
+  </div>
+</div>
+<p class="body">功能導向工具主要是為了解決 AI 常見的「<strong>幻覺（Hallucination）</strong>」問題。當 AI 遇到不熟悉的長尾開源程式庫、或是企業內部的私有 SDK 時，很容易憑空捏造出根本不存在的 API 指令。這類工具的目的，就是讓 AI 能像人類一樣「<strong>邊寫邊查說明書</strong>」，減少死背程式庫知識的壓力。</p>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-1-1-api-主動搜尋與對齊機制">
+<div class="subsec-title">1.1 API 主動搜尋與對齊機制</div>
+<p class="body">為了解決瞎編 API 的問題，研究人員提出了動態搜尋與程式碼生成相結合的架構。</p>
+<div class="callout" style="--cc:#2563eb;background:#eff6ff;border-left-color:#2563eb"><div class="callout-label" style="color:#2563eb">ToolCoder 早期範式 — 核心機制</div><div class="callout-body">當 AI 發現陌生程式庫時，主動在生成過程中寫入特定的<strong>觸發標記</strong>。系統暫停生成，呼叫外部搜尋工具撈取最匹配的 API 定義、調用範例與文檔說明，再把精準資訊嵌回 AI 的提示詞中，指導它繼續完成程式碼。這種做法在多項測試中讓 AI 寫對 API 的機率大幅提升，有效減輕了 API 幻覺。</div></div>
+</div>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-1-2-以程式碼為基礎的工具學習與語法樹控制">
+<div class="subsec-title">1.2 以程式碼為基礎的工具學習與語法樹控制</div>
+<p class="body">技術從「寫到一半去搜尋」，升級為系統化的「<strong>程式化工具學習（Code-Empowered Tool Learning）</strong>」。近代 ToolCoder 框架的任務流程被設計得像軟體開發生命週期：</p>
+<ul class="feat-list"><li><strong>任務拆解與骨架建立：</strong> AI 先把模糊的自然語言需求，轉換成包含註解、結構清晰的 Python「開發骨架（Scaffold）」來做規劃。</li>
+<li><strong>動態執行與錯誤修復：</strong> AI 動態運行程式碼；執行成功則存入「專屬工具箱（函式庫）」備用；程式報錯則利用 Python 的錯誤回溯（<code>Traceback</code>）機制自動改 bug。</li>
+<li><strong>TOOLGEN — AST 語法樹控制：</strong> 離線階段用<strong>抽象語法樹（AST）</strong>解析專案程式碼，在需要補全的地方插入 <code><COMP></code> 標記；線上時強制調用自動補全工具，嚴格限制 AI 只能挑選語法上存在且相容的程式碼依賴，從根本上防範壞掉的 imports。</li>
+</ul>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th>工具方案</th><th>核心機制</th><th>觸發與調用策略</th><th>適用與對齊範疇</th></tr></thead>
+<tbody><tr><td>ToolCoder（早期範式）</td><td>離線標註搜尋觸發，線上調用檢索 API 文件並嵌入 Prompt</td><td>序列生成過程中的 API 搜尋標記觸發</td><td>跨越公有/私有程式庫的長尾 API 生成</td></tr>
+<tr><td>ToolCoder（近代範式）</td><td>任務至 Python 腳手架的轉換，模組化子函式運行，Traceback 除錯</td><td>自上而下的腳手架解析與動態運行期 Traceback 捕獲</td><td>複雜任務的模組化實施與重用工具庫累積</td></tr>
+<tr><td>TOOLGEN</td><td>離線 AST 分析插入 <code><COMP></code>，線上結合上下文依賴實施受限補全</td><td>遇到 AST 級別的補全觸發標記 <code><COMP></code> 時強制調用</td><td>專案庫級別的大規模代碼補全與依賴一致性保持</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="section" id="程式碼即代理組件-工具使用深度研究-二-環境互動工具使用" style="--cc:#2563eb">
+<div class="sec-header">
+  <div class="sec-num" style="background:#2563eb">§</div>
+  <div>
+    <h2 class="sec-title">二、環境互動工具使用</h2>
+    <p class="sec-sub">讓 AI 安全地操作電腦與檔案</p>
+  </div>
+</div>
+<p class="body">環境互動工具是 AI 實際動手修改程式、操作終端機（Terminal）或瀏覽器的管道。系統將 Shell 命令、檔案編輯與測試執行包裝起來，讓 AI 能精確定位檔案、修改並驗證結果。</p>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-2-1-專門設計給-ai-用的電腦操作介面-aci">
+<div class="subsec-title">2.1 專門設計給 AI 用的電腦操作介面（ACI）</div>
+<p class="body">以著名的 <strong>SWE-agent</strong> 為代表，研究人員提出了「<strong>代理-電腦介面（ACI, Agent-Computer Interface）</strong>」的設計規範。如果把毫無過濾的 Linux 終端機直接丟給 AI，冗長混亂的日誌會瞬間塞滿 AI 的上下文視窗。ACI 的三大設計原則：</p>
+<ul class="feat-list"><li><strong>限制輸出的搜尋導航：</strong> 搜尋結果超過 50 筆時，ACI 自動隱藏細節，強迫 AI 縮小檢索範圍，避免記憶被垃圾資訊灌滿。</li>
+<li><strong>互動式局部檔案閱讀器：</strong> AI 使用 <code>open</code> 打開某個檔案時，系統每次最多展示 <strong>100 行</strong>，並在行首加上絕對行號；AI 必須主動下達「往下滾動」或「跳到某行」的指令，讓讀取超大程式碼庫的記憶體開銷降到極低。</li>
+<li><strong>精準的局部修改指令：</strong> 不允許 AI 重新重寫整個檔案；<code>edit</code> 指令必須帶有「起始行號、結束行號、替換內容」三個參數，只能在當前看得見的 100 行範圍內做精準替換。</li>
+</ul>
+</div>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-2-2-雙代理合作與-git-回滾備份">
+<div class="subsec-title">2.2 雙代理合作與 Git 回滾備份</div>
+<p class="body">當要修改整個大型專案時，單一 AI 往往很難同時做好「大範圍搜尋」與「細節修復」。<strong>SWE-Adept</strong> 採用雙代理專職分工：</p>
+<ul class="feat-list"><li><strong>定位代理（Localization Agent）：</strong> 專門在程式碼樹中尋找問題點，找到後把精確座標傳給解決代理。</li>
+<li><strong>解決代理（Resolution Agent）：</strong> 不用分心大範圍搜尋，專心在局部區域撰寫補丁。</li>
+</ul>
+<div class="callout" style="--cc:#2563eb;background:#eff6ff;border-left-color:#2563eb"><div class="callout-label" style="color:#2563eb">Git 分支嘗試 & 回滾機制</div><div class="callout-body">AI 在動手修改前，系統自動開一個獨立的 Git 分支進行嘗試並運行測試。一旦檢測到修改導致了新的測試失敗，AI 可以自動呼叫 <code>git revert</code> 回滾，退回主分支去嘗試別的方法，大大提高了長程修改的成功率。</div></div>
+</div>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-2-3-放任-ai-vibe-coding-的安全漏洞隱憂">
+<div class="subsec-title">2.3 放任 AI「Vibe Coding」的安全漏洞隱憂</div>
+<p class="body">真實世界 AI 開發資料集 <strong>SWE-chat</strong>（6,000 個真實專案對話、超過 <strong>6.3 萬次</strong>人類提示詞與 <strong>35.5 萬次</strong> AI 工具調用紀錄）中，研究人員將人機協作模式劃分為三種：</p>
+<div class="vibe-grid">
+  <div class="vibe-card">
+    <span class="vibe-pct" style="color:#2563eb">22.7%</span>
+    <div class="vibe-name" style="color:#1e40af">人類主導開發</div>
+    <div class="vibe-desc">程式碼全由人類撰寫，AI 只負責查資料、看文件或下 Git 指令</div>
+  </div>
+  <div class="vibe-card">
+    <span class="vibe-pct" style="color:#059669">36.5%</span>
+    <div class="vibe-name" style="color:#065f46">協同開發</div>
+    <div class="vibe-desc">人類與 AI 共同修改程式碼</div>
+  </div>
+  <div class="vibe-card" style="background:#fef2f2;border-color:#fca5a5;">
+    <span class="vibe-pct" style="color:#dc2626">40.8%</span>
+    <div class="vibe-name" style="color:#991b1b">⚠️ Vibe Coding</div>
+    <div class="vibe-desc">AI 撰寫並提交超過 99% 的變更代碼，人類只在最前端下指令、最後驗收</div>
+  </div>
+</div>
+<div class="callout" style="--cc:#dc2626;background:#fef2f2;border-left-color:#dc2626"><div class="callout-label" style="color:#dc2626">安全漏洞密度量化分析（SWE-chat 實證研究）</div><div class="callout-body">$$\text{安全漏洞密度（Vibe Coding）} \approx 9 \times \text{安全漏洞密度（人類主導編碼）}$$
+$$\text{安全漏洞密度（Vibe Coding）} \approx 5 \times \text{安全漏洞密度（協同編碼）}$$
+
+如果缺乏強大的自動化驗證機制把關，完全放任 AI 自主開發（Vibe Coding）將會寫出漏洞密度極高的程式碼，嚴重破壞系統安全性。</div></div>
+</div>
+</section>
+<section class="section" id="程式碼即代理組件-工具使用深度研究-三-驗證驅動工具使用" style="--cc:#2563eb">
+<div class="sec-header">
+  <div class="sec-num" style="background:#2563eb">§</div>
+  <div>
+    <h2 class="sec-title">三、驗證驅動工具使用</h2>
+    <p class="sec-sub">用客觀測試代替 AI 的「自我感覺良好」</p>
+  </div>
+</div>
+<p class="body">驗證驅動工具是解決安全與可靠性危機的最強盾牌。它不依賴 AI 主觀口頭說「我寫對了」，而是把編譯器、測試套件、靜態掃描器等客觀工具包裝成「<strong>確定性感測器（Deterministic Sensors）</strong>」，打造高度結構化的「<strong>規劃 → 執行 → 驗證 → 修復</strong>」閉環。</p>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-3-1-獨立測試設計-打破-ai-的-自我迎合偏誤">
+<div class="subsec-title">3.1 獨立測試設計：打破 AI 的「自我迎合偏誤」</div>
+<p class="body"><strong>AgentCoder</strong> 框架提出職責解耦的測試驅動方案，解決「AI 自己出題、自己寫答案」的自證偏誤（Self-Validation Bias）：</p>
+<ul class="feat-list"><li><strong>Programmer（程式員）：</strong> 只看需求規格，專心寫 code，不接觸測試設計。</li>
+<li><strong>Test Designer（測試設計師）：</strong> <strong>不得查看</strong>程式員寫的程式碼，只根據原始需求獨立設計出精準且涵蓋多種邊界條件的單元測試。</li>
+<li><strong>Test Executor（測試執行器）：</strong> 確定性 Python 腳本（<strong>非 AI</strong>），在沙箱中客觀執行並回傳真實報錯給程式員 AI 迭代修復。</li>
+</ul>
+<div class="callout" style="--cc:#2563eb;background:#eff6ff;border-left-color:#2563eb"><div class="callout-label" style="color:#2563eb">關鍵設計：不對稱的資訊封鎖</div><div class="callout-body">Programmer 與 Test Designer 在<strong>資訊隔離</strong>的狀態下各自工作，Test Executor 是確定性腳本（非 AI），這徹底避免了同源測試污染，使測試結果具有客觀可信度。</div></div>
+</div>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-3-2-形式驗證與-lean-agent-協定的硬性安全管控">
+<div class="subsec-title">3.2 形式驗證與 Lean-Agent 協定的硬性安全管控</div>
+<p class="body">在金融、醫療、雲端基礎設施等高風險領域，一般的隨機測試遠遠不夠。<strong>VeriGuard</strong> 框架與 <strong>Lean-Agent 協定</strong>提供從「事後過濾」向「<strong>從設計上就保證正確（Correct-by-Construction）</strong>」的形式化演進：</p>
+<ul class="feat-list"><li><strong>自動將安全守則轉化為數學定理：</strong> AI 在寫高風險代碼（如資料庫寫入或雲端資源配置）時，被強制要求同時生成對應的預置與後置邏輯條件。</li>
+<li><strong>Lean-Agent 即時閘道攔截：</strong> 離線階段，系統將公司的安全政策自動翻譯成 Lean 4 數學公理；線上時，當 AI 發起 API 調用，網關即時攔截，將動作轉化為數學猜想，遞交至 Lean 4 定理證明器進行<strong>毫秒級證明</strong>。只有當證明成功時，API 指令才准予下發執行。</li>
+</ul>
+<div class="callout" style="--cc:#2563eb;background:#eff6ff;border-left-color:#2563eb"><div class="callout-label" style="color:#2563eb">形式驗證流程（Lean-Agent）</div><div class="callout-body">安全政策文件 → 自動翻譯成 Lean 4 公理 → 即時攔截 API 調用 → 轉化為數學猜想 → Lean 4 定理證明器（毫秒級）→ 證明成功 ✓ 允許執行 ｜ 證明失敗 ✗ 阻斷執行</div></div>
+</div>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-3-3-靜動態雙重過濾與虛擬執行">
+<div class="subsec-title">3.3 靜動態雙重過濾與虛擬執行</div>
+<ul class="feat-list"><li><strong>AutoSafeCoder — 靜態漏洞掃描：</strong> 將 AI 寫好的代碼交給 Bandit、Pylint 等工業級掃描器，對比 MITRE CWE 漏洞庫，檢查 SQL 注入、路徑逃逸等資安弱點。</li>
+<li><strong>AutoSafeCoder — 動態突變模糊測試（Mutation-based Fuzzing）：</strong> 通過靜態關卡後，採用突變模糊測試隨機產生各種極端的變異輸入狂轟程式，測試是否觸發記憶體崩潰或死鎖。</li>
+<li><strong>QualityFlow — 自省虛擬執行（Imagined Execution）：</strong> AI 在腦中模擬 Python 解譯器步驟，自己預測測試結果，減少沙箱調用延遲；當發現程式碼越改越爛或陷入死循環時，控制器強行 Revert 到先前的最佳狀態。</li>
+</ul>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th>驗證方案</th><th>驗證層級與手段</th><th>主要反饋信號</th><th>優勢與防護邊界</th></tr></thead>
+<tbody><tr><td>AgentCoder</td><td>單元測試（客觀行為校對）</td><td>確定性 Test Executor 執行的 Pass/Fail 及異常 Traceback</td><td>Programmer 與 Test Designer 徹底解耦，防範模型自證與測試污染</td></tr>
+<tr><td>VeriGuard / Lean-Agent</td><td>形式驗證與契約驗證（構造即正確）</td><td>Lean 4 定理證明器返回的型別一致性證明</td><td>提供數學證明的安全合規管制，阻斷越權或非法動作</td></tr>
+<tr><td>AutoSafeCoder</td><td>CWE 靜態安全檢測 + 動態突變模糊測試</td><td>Bandit 漏洞警告、Fuzzer 捕獲的執行期 Crash 日誌</td><td>整合靜態與動態安全分析於同一循環，兼顧功能性與安全性</td></tr>
+<tr><td>QualityFlow</td><td>LLM 自省品質檢查 + 虛擬執行（模擬預測）</td><td>自省模擬斷言一致性比對、工作流軌跡品質度量</td><td>引入「模擬執行」減少沙箱調用延遲，並具備工作流「回滾機制」防止軌跡發散</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="section" id="程式碼即代理組件-工具使用深度研究-四-工作流編排工具使用" style="--cc:#2563eb">
+<div class="sec-header">
+  <div class="sec-num" style="background:#2563eb">§</div>
+  <div>
+    <h2 class="sec-title">四、工作流編排工具使用</h2>
+    <p class="sec-sub">在大規模工具中穿針引線的總指揮</p>
+  </div>
+</div>
+<p class="body">當任務變得非常複雜，涉及多個檔案修改、編譯、人工審核與長時序執行時，單一 AI 很容易陷入局部混亂。需要「工作流編排工具」協調多種工具、角色分工以及生命週期管理。</p>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-4-1-工具關係圖與-ai-呼叫慣性-toolnet">
+<div class="subsec-title">4.1 工具關係圖與 AI 呼叫慣性（ToolNet）</div>
+<p class="body">當外部 API 或可用工具的數量多達數千個時，直接把所有工具定義塞進 Prompt 裡，AI 的大腦會立刻超載崩潰。</p>
+<ul class="feat-list"><li><strong>工具依存圖（Tool Graph）：</strong> ToolNet 調查發現，人類多步使用工具時有很強的「<strong>行為慣性</strong>」（例如：用完資料庫查詢，下一步通常是進行資料整理）。因此將數千個工具繪製成有向圖，限制 AI 每次只能在當前節點的鄰近繼承節點中挑選下一個工具，大大節省 Token 成本。</li>
+<li><strong>故障工具自我隔離：</strong> 一旦發現某個工具因版本更新或網路不穩持續返回錯誤，評估器自動調降它在圖上的權重，將它「自我隔離」，使整個系統具備強大的容錯力。</li>
+</ul>
+</div>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-4-2-輕量化的-小模型換帽子-lora-適配器角色切換">
+<div class="subsec-title">4.2 輕量化的「小模型換帽子（LoRA 適配器角色切換）」</div>
+<p class="body">傳統多代理框架（如 ChatDev）需要為 Planner、Coder、Debugger 等角色分別部署獨立模型，非常消耗硬體資源。<strong>MapCoder-Lite</strong> 提出關鍵創新：</p>
+<div class="callout" style="--cc:#2563eb;background:#eff6ff;border-left-color:#2563eb"><div class="callout-label" style="color:#2563eb">LoRA 輕量化多角色方案</div><div class="callout-body">將複雜的多代理協作路徑蒸餾到單個 <strong>7B 開源小模型</strong>中。凍結底座模型，只外掛幾個 <strong><3% 參數開銷</strong>的角色專屬 LoRA 微調適配器。流程流轉時動態「換帽子」（熱插拔適配器），用<strong>單一硬體</strong>模擬整支多代理團隊，省下 <strong>4 倍 GPU 記憶體</strong>與 Token 生成時間。</div></div>
+</div>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-4-3-統一事件流與-model-context-protocol-mcp-協定">
+<div class="subsec-title">4.3 統一事件流與 Model Context Protocol（MCP）協定標準</div>
+<p class="body">2024 年底至 2026 年，工業界最受矚目的技術就是 <strong>Model Context Protocol (MCP)</strong> 的誕生。正如 Language Server Protocol (LSP) 解決了各種編輯器與編譯器的對齊問題，MCP 解決了 AI 應用與外部資料庫/工具之間的 N×M 對接噩夢：</p>
+<div class="math-block">$$
+\text{整合開銷（無 MCP）} = N \times M \quad\Longrightarrow\quad \text{整合開銷（有 MCP）} = N + M
+$$</div>
+<p class="body">MCP 將複雜的對接標準化為三大核心支柱：</p>
+<ul class="feat-list"><li><strong>Tools（行動能力）：</strong> 定義具有安全驗證與輸入型別檢查的具體功能。</li>
+<li><strong>Resources（唯讀資料）：</strong> 提供靜態的上下文載入。</li>
+<li><strong>Prompts（引導範本）：</strong> 定義 AI 與外部系統溝通的安全指南與範本。</li>
+</ul>
+<p class="body">在傳輸上，本地走 <code>stdio</code>（超高吞吐同步通信），遠端則走 SSE 伺服器發送事件（實時異步串流），保護資料庫不會被 AI 意外提權破壞。</p>
+</div>
+</section>
+<section class="section" id="程式碼即代理組件-工具使用深度研究-五-工具執行的執行期沙箱基礎建設" style="--cc:#2563eb">
+<div class="sec-header">
+  <div class="sec-num" style="background:#2563eb">§</div>
+  <div>
+    <h2 class="sec-title">五、工具執行的執行期沙箱基礎建設</h2>
+    <p class="sec-sub">關住 AI 惡作劇的「銅牆鐵壁」</p>
+  </div>
+</div>
+<p class="body">不管是跑 ACI 指令、執行 Python 代碼，還是運行單元測試，控制駕駛艙都必須提供一個絕對隔離的「<strong>執行期沙箱（Runtime Sandbox）</strong>」，避免 AI 寫出的 bug 或惡意代碼隨時把實體主機格式化。目前在工程實踐中，主要形成了<strong>兩大技術流派</strong>：</p>
+<div class="subsec" id="程式碼即代理組件-工具使用深度研究-5-1-微型虛擬機與容器隔離的架構權衡">
+<div class="subsec-title">5.1 微型虛擬機與容器隔離的架構權衡</div>
+<ul class="feat-list"><li><strong>E2B（基於 Firecracker 微虛擬機）—— 「極致隔離安全派」：</strong> 採用 Firecracker 技術，為每次執行分配一個專屬的微型虛擬機器（microVM）。因為每個沙箱擁有自己獨立的 Linux 內核，這建立了硬體級別的虛擬化邊界；支援超快照（Snapshot）機制，能在 <strong>5 至 30 毫秒</strong>內將完整的記憶體與檔案系統瞬間還原。</li>
+<li><strong>Daytona（基於 Docker 容器）—— 「開發空間管理派」：</strong> 預設採用 Docker 容器作為隔離載體，著重在長生命週期、狀態持續保留的持久工作區管理。雖然 Docker 的處理序級隔離啟動快、資源效率好，但因為共享同一個作業系統內核，安全度略遜一籌；若為安全而使用 gVisor 等硬化套件，Daytona 會無法直通實體顯示卡（GPU），導致沙箱內無法直接調用 PyTorch 或 CUDA。</li>
+</ul>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th>評估維度</th><th>E2B（微虛擬機流派）</th><th>Daytona（Docker 容器流派）</th></tr></thead>
+<tbody><tr><td>隔離模型</td><td>基於 Firecracker 的 MicroVM，硬體級虛擬化隔離</td><td>預設為 Docker 容器，共享宿主機 Linux 內核，可選配 gVisor</td></tr>
+<tr><td>安全邊界強度</td><td><strong>極高</strong> — 每個執行環境擁有專屬獨立內核，徹底阻斷內核級漏洞逃逸</td><td><strong>中等</strong> — 處理序級別隔離，共享內核存在逃逸風險；選配 gVisor 會犧牲性能</td></tr>
+<tr><td>快照與狀態恢復</td><td><strong>5–30ms 極速</strong> Snapshot 記憶體與檔案系統還原，極度適合 Multi-turn 對話</td><td>基於容器 Archive / Restore 機制，重在 Workspace 的長效管理與生命週期配置</td></tr>
+<tr><td>GPU / CUDA 支援</td><td>自託管（OSS）模式下支持將宿主機 GPU（如 H100）進行 PCIe 直通與 MIG 切片分配</td><td><strong>受限</strong> — 若在 gVisor 硬化安全模式下，其抽象層會阻斷 GPU 直通</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="section" id="程式碼即代理組件-工具使用深度研究-六-結論-從-隨意調用-到-嚴格治理" style="--cc:#2563eb">
+<div class="sec-header">
+  <div class="sec-num" style="background:#2563eb">§</div>
+  <div>
+    <h2 class="sec-title">六、結論：從「隨意調用」到「嚴格治理」</h2>
+    <p class="sec-sub">AI 代理系統工具使用的演進總結與未來展望</p>
+  </div>
+</div>
+<p class="body">AI 代理系統的「工具使用」正在經歷一場變革：從早期的「隨意調用」走向系統化的「<strong>嚴格治理</strong>」。</p>
+<ul class="feat-list"><li><strong>功能導向工具</strong>透過「程式化工具學習」，正在把模糊的需求轉化為模組化、可重複調用的函式庫。</li>
+<li><strong>環境互動工具</strong>在 ACI 規範下劃分出安全的局部修改邊界，但實證研究（SWE-chat）提醒我們 Vibe Coding 會讓漏洞密度飆升，必須受到嚴格把關。</li>
+<li><strong>驗證驅動工具</strong>透過職責解耦（AgentCoder）、形式驗證（VeriGuard）和自省腦補（QualityFlow），為 AI 提供客觀的物理反饋與安全邊界。</li>
+<li><strong>工作流編排工具</strong>則在圖神經導航、小模型 LoRA 蒸餾以及 Model Context Protocol 的統一規範下，朝著更標準、更省錢的方向演進。</li>
+</ul>
+<div class="callout" style="--cc:#2563eb;background:#eff6ff;border-left-color:#2563eb"><div class="callout-label" style="color:#2563eb">未來展望</div><div class="callout-body">未來的軟體代理系統工程，其成敗關鍵不再於單純把 AI 腦袋變大，而在於這套包裹著 AI 的「<strong>控制駕駛艙</strong>」是否安全、分工是否經濟、驗證是否客觀。唯有將先進的驗證機制與硬體級的微虛擬機沙箱結合，我們才能在享受 AI 極致效率的同時，築起一條安全且合規的防線。</div></div>
+</section>
+</article>
+
+</main>
+
+<script>
+// Active nav via IntersectionObserver
+const _sections = document.querySelectorAll('[id^="doc-"], .section, .subsec');
+const _navLinks  = document.querySelectorAll('.nav-item, .nav-sub');
+const _io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    _navLinks.forEach(l => l.classList.remove('active'));
+    const m = document.querySelector(
+      `.nav-item[href="#${e.target.id}"], .nav-sub[href="#${e.target.id}"]`
+    );
+    if (m) m.classList.add('active');
+  });
+}, { rootMargin: '-12% 0px -68% 0px' });
+_sections.forEach(s => _io.observe(s));
+
+// Search highlight
+const _inp = document.getElementById('kb-search');
+function _clearHL() {
+  document.querySelectorAll('.hl').forEach(el => {
+    el.parentNode.replaceChild(document.createTextNode(el.textContent), el);
+    el.parentNode.normalize();
+  });
+}
+_inp.addEventListener('input', function () {
+  _clearHL();
+  const q = this.value.trim().toLowerCase();
+  if (!q || q.length < 2) return;
+  const walker = document.createTreeWalker(
+    document.querySelector('.main'), NodeFilter.SHOW_TEXT
+  );
+  const nodes = [];
+  let n;
+  while ((n = walker.nextNode())) nodes.push(n);
+  let first = null;
+  nodes.forEach(node => {
+    const txt = node.textContent;
+    const idx = txt.toLowerCase().indexOf(q);
+    if (idx === -1) return;
+    const span = document.createElement('span');
+    span.className = 'hl';
+    span.textContent = txt.slice(idx, idx + q.length);
+    const range = document.createRange();
+    range.setStart(node, idx); range.setEnd(node, idx + q.length);
+    try { range.surroundContents(span); } catch (_) { return; }
+    if (!first) first = span;
+  });
+  if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+_inp.addEventListener('keydown', e => { if (e.key === 'Escape') { _inp.value = ''; _clearHL(); } });
+</script>
+</body>
+</html>
